@@ -1,0 +1,442 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// YOMA AI Workforce Platform — Prisma Schema
+// Database: PostgreSQL (Supabase)
+//
+// Setup:
+//   npx prisma init
+//   npx prisma migrate dev --name init
+//   npx prisma generate
+//
+// Supabase:
+//   DATABASE_URL="postgresql://postgres.[project-ref]:[password]@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
+//   DIRECT_URL="postgresql://postgres.[project-ref]:[password]@aws-0-ap-south-1.pooler.supabase.com:5432/postgres"
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  PENDING
+  RESOLVED
+  CLOSED
+  ESCALATED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TicketCategory {
+  PAYROLL
+  PF_ESI
+  RECRUITMENT
+  COMPLIANCE
+  VENDOR
+  COMPLAINT
+  LEGAL
+  FINANCE
+  TECHNOLOGY
+  GENERAL
+}
+
+enum LeadStatus {
+  NEW
+  QUALIFIED
+  CONTACTED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum LeadSource {
+  WEBSITE
+  REFERRAL
+  DIRECT
+  SOCIAL
+  EMAIL
+  AI_CHAT
+}
+
+enum UserRole {
+  ADMIN
+  CEO
+  MANAGER
+  AGENT
+  CLIENT
+  ASSOCIATE
+}
+
+enum Department {
+  ENTERPRISE_SALES
+  TALENT_ACQUISITION
+  PAYROLL_TEAM
+  HR_OPERATIONS
+  COMPLIANCE_TEAM
+  PROCUREMENT
+  CUSTOMER_SUCCESS
+  LEGAL
+  FINANCE
+  IT
+}
+
+enum MessageSender {
+  USER
+  AI
+  AGENT
+}
+
+enum NotificationType {
+  TICKET
+  LEAD
+  SLA
+  ESCALATION
+  SYSTEM
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  phone        String?
+  passwordHash String?
+  role         UserRole   @default(AGENT)
+  department   Department?
+  companyId    String?
+  avatarUrl    String?
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  company      Company?       @relation(fields: [companyId], references: [id])
+  tickets      Ticket[]       @relation("TicketOwner")
+  leads        Lead[]         @relation("LeadOwner")
+  internalNotes InternalNote[]
+  notifications Notification[]
+  auditLogs    AuditLog[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model Company {
+  id        String  @id @default(cuid())
+  name      String
+  industry  String?
+  size      String?
+  email     String?
+  phone     String?
+  website   String?
+  address   String?
+  city      String?
+  state     String?
+  gstin     String?
+  isActive  Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  tickets   Ticket[]
+  leads     Lead[]
+  contacts  Contact[]
+
+  @@index([name])
+  @@map("companies")
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  role      String?
+  companyId String?
+  createdAt DateTime @default(now())
+
+  company   Company? @relation(fields: [companyId], references: [id])
+  tickets   Ticket[] @relation("TicketCustomer")
+
+  @@index([email])
+  @@map("contacts")
+}
+
+model Ticket {
+  id               String         @id
+  title            String
+  description      String         @db.Text
+  status           TicketStatus   @default(OPEN)
+  priority         TicketPriority @default(MEDIUM)
+  category         TicketCategory @default(GENERAL)
+  department       Department
+  intent           String
+
+  // Parties
+  customerId       String?
+  customerName     String
+  customerEmail    String
+  customerPhone    String?
+  companyId        String?
+  ownerId          String?
+
+  // SLA
+  slaHours         Int
+  slaDeadline      DateTime
+  slaBreached      Boolean        @default(false)
+  escalationLevel  Int            @default(0)
+
+  // AI metadata
+  aiSummary        String?        @db.Text
+  sentimentScore   Float?
+  urgencyScore     Int?
+  aiTags           String[]
+
+  // Timestamps
+  resolvedAt       DateTime?
+  closedAt         DateTime?
+  dueDate          DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  // Relations
+  customer         Contact?       @relation("TicketCustomer", fields: [customerId], references: [id])
+  company          Company?       @relation(fields: [companyId], references: [id])
+  owner            User?          @relation("TicketOwner", fields: [ownerId], references: [id])
+  messages         Message[]
+  attachments      Attachment[]
+  internalNotes    InternalNote[]
+  slaEvents        SLAEvent[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([department])
+  @@index([customerEmail])
+  @@index([slaDeadline])
+  @@index([createdAt])
+  @@map("tickets")
+}
+
+model Message {
+  id             String        @id @default(cuid())
+  conversationId String
+  ticketId       String?
+  sender         MessageSender
+  content        String        @db.Text
+  aiConfidence   Float?
+  isRead         Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+
+  ticket         Ticket?       @relation(fields: [ticketId], references: [id])
+  attachments    Attachment[]
+
+  @@index([ticketId])
+  @@index([conversationId])
+  @@map("messages")
+}
+
+model InternalNote {
+  id        String   @id @default(cuid())
+  ticketId  String
+  authorId  String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId])
+  @@map("internal_notes")
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  mimeType  String
+  size      Int
+  ticketId  String?
+  messageId String?
+  createdAt DateTime @default(now())
+
+  ticket    Ticket?  @relation(fields: [ticketId], references: [id])
+  message   Message? @relation(fields: [messageId], references: [id])
+
+  @@map("attachments")
+}
+
+model SLAEvent {
+  id        String   @id @default(cuid())
+  ticketId  String
+  eventType String   // "reminder_12h", "reminder_20h", "escalate_24h", etc.
+  firedAt   DateTime @default(now())
+  details   Json?
+
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+
+  @@index([ticketId])
+  @@map("sla_events")
+}
+
+model Lead {
+  id              String     @id
+  title           String
+  contactName     String
+  contactEmail    String
+  contactPhone    String?
+  companyName     String
+  industry        String?
+  companySize     String?
+  city            String?
+
+  status          LeadStatus @default(NEW)
+  source          LeadSource @default(AI_CHAT)
+  score           Int        @default(0)
+  probability     Int        @default(0)
+
+  service         String
+  location        String?
+  hiringVolume    Int?
+  estimatedRevenue Float?
+
+  ownerId         String?
+  department      Department @default(ENTERPRISE_SALES)
+  region          String?
+
+  dealStage       String     @default("New Lead")
+  expectedClose   DateTime?
+  followUpDate    DateTime?
+
+  aiSummary       String?    @db.Text
+  detectedIntent  String?
+
+  companyId       String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  company         Company?   @relation(fields: [companyId], references: [id])
+  owner           User?      @relation("LeadOwner", fields: [ownerId], references: [id])
+  activities      LeadActivity[]
+
+  @@index([status])
+  @@index([contactEmail])
+  @@index([score])
+  @@index([createdAt])
+  @@map("leads")
+}
+
+model LeadActivity {
+  id        String   @id @default(cuid())
+  leadId    String
+  type      String   // "call", "email", "meeting", "note", "stage_change"
+  notes     String?  @db.Text
+  doneBy    String?
+  createdAt DateTime @default(now())
+
+  lead      Lead     @relation(fields: [leadId], references: [id])
+
+  @@index([leadId])
+  @@map("lead_activities")
+}
+
+model KBArticle {
+  id          String   @id @default(cuid())
+  title       String
+  content     String   @db.Text
+  category    String
+  tags        String[]
+  keywords    String[]
+  isPublished Boolean  @default(true)
+  views       Int      @default(0)
+  helpful     Int      @default(0)
+  authorId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([isPublished])
+  @@map("kb_articles")
+}
+
+model SLARule {
+  id               String         @id @default(cuid())
+  name             String
+  priority         TicketPriority
+  category         TicketCategory?
+  responseHours    Int
+  resolutionHours  Int
+  businessHoursOnly Boolean       @default(false)
+  isActive         Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+
+  @@map("sla_rules")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  href      String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user      User             @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String   // "ticket", "lead", "user", etc.
+  entityId   String
+  changes    Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model EmailLog {
+  id         String   @id @default(cuid())
+  messageId  String?  @unique
+  from       String
+  to         String
+  subject    String
+  bodySnippet String? @db.Text
+  classification String?
+  ticketId   String?
+  leadId     String?
+  processed  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([from])
+  @@index([processed])
+  @@map("email_logs")
+}

@@ -1,0 +1,281 @@
+/* ─── Google Fonts ──────────────────────────────────────────────────────────── */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap");
+
+/* ─── Tailwind v4 ───────────────────────────────────────────────────────────── */
+@import "tailwindcss";
+
+/* ─── YOMA Design Tokens ────────────────────────────────────────────────────── */
+@theme inline {
+
+  /* ── Fonts ── */
+  --font-sans: "DM Sans", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* ── YOMA Brand Palette (official) ──
+     Primary Blue:   #2E7CF6  (logo wordmark, CTAs, links, icons)
+     Accent Orange:  #F7941D  (logo crown, highlights, badges)
+     Corporate Gray: #58585A  (text, dividers)
+     White:          #FFFFFF
+     Dark Background: #071426 (deep navy — NOT purple)
+  ── */
+
+  --color-yoma-blue:    #2E7CF6;
+  --color-yoma-blue-dk: #2066d4;
+  --color-yoma-blue-lt: #5ea3ff;
+  --color-yoma-orange:  #F7941D;
+  --color-yoma-gray:    #58585A;
+  --color-yoma-white:   #ffffff;
+
+  /* Brand blue scale */
+  --color-brand-50:  #f0f7ff;
+  --color-brand-100: #e0effe;
+  --color-brand-200: #bbd9fd;
+  --color-brand-300: #84b8f8;
+  --color-brand-400: #4a8fd4;
+  --color-brand-500: #2E7CF6;
+  --color-brand-600: #2066d4;
+  --color-brand-700: #1855b0;
+  --color-brand-800: #143a68;
+  --color-brand-900: #0e2846;
+  --color-brand-950: #071629;
+
+  /* Accent orange scale */
+  --color-accent-50:  #fff8f0;
+  --color-accent-100: #ffedd5;
+  --color-accent-200: #fdd5a0;
+  --color-accent-300: #fbb470;
+  --color-accent-400: #f89040;
+  --color-accent-500: #F7941D;
+  --color-accent-600: #de7d0c;
+  --color-accent-700: #b55510;
+
+  /* Corporate gray scale */
+  --color-gray-50:  #f9f9f9;
+  --color-gray-100: #f0f0f0;
+  --color-gray-200: #d9d9d9;
+  --color-gray-300: #b8b8b8;
+  --color-gray-400: #8a8a8a;
+  --color-gray-500: #58585A;
+  --color-gray-600: #464648;
+  --color-gray-700: #333335;
+  --color-gray-800: #252527;
+  --color-gray-900: #181819;
+
+  /* Dark navy surface scale (NO purple) */
+  --color-surface-0:   #ffffff;
+  --color-surface-50:  #f5f8fc;
+  --color-surface-100: #eaf0f8;
+  --color-surface-200: #d0dded;
+  --color-surface-300: #a8bfd6;
+  --color-surface-400: #7096b8;
+  --color-surface-500: #4a6f94;
+  --color-surface-600: #2f4d6d;
+  --color-surface-700: #1e3350;
+  --color-surface-800: #112236;
+  --color-surface-900: #0b1726;
+  --color-surface-950: #071426;
+
+  /* Semantic */
+  --color-success-500: #2ecc71;
+  --color-success-600: #27ae60;
+  --color-warning-500: #f39c12;
+  --color-warning-600: #d68910;
+  --color-danger-500:  #e74c3c;
+  --color-danger-600:  #c0392b;
+
+  /* ── Semantic aliases (light) ── */
+  --color-background:         var(--color-surface-0);
+  --color-background-subtle:  var(--color-surface-50);
+  --color-background-muted:   var(--color-surface-100);
+  --color-foreground:         var(--color-gray-800);
+  --color-foreground-muted:   var(--color-gray-600);
+  --color-foreground-subtle:  var(--color-gray-400);
+  --color-border:             var(--color-surface-200);
+  --color-border-strong:      var(--color-surface-300);
+
+  /* ── Spacing ── */
+  --spacing-18: 4.5rem;
+  --spacing-22: 5.5rem;
+  --spacing-30: 7.5rem;
+
+  /* ── Border radius — tighter = more corporate ── */
+  --radius-xs:   0.125rem;
+  --radius-sm:   0.25rem;
+  --radius-md:   0.375rem;
+  --radius-lg:   0.5rem;
+  --radius-xl:   0.75rem;
+  --radius-2xl:  1rem;
+  --radius-3xl:  1.25rem;
+  --radius-pill: 9999px;
+
+  /* ── Shadows — no glow, clean elevation ── */
+  --shadow-xs:  0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm:  0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+  --shadow-md:  0 4px 8px -2px rgb(0 0 0 / 0.10), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+  --shadow-lg:  0 10px 20px -4px rgb(0 0 0 / 0.12), 0 4px 8px -4px rgb(0 0 0 / 0.07);
+  --shadow-xl:  0 20px 32px -8px rgb(0 0 0 / 0.14), 0 8px 12px -4px rgb(0 0 0 / 0.08);
+  --shadow-2xl: 0 32px 48px -12px rgb(0 0 0 / 0.22);
+  --shadow-card:        0 1px 4px 0 rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.04);
+  --shadow-card-hover:  0 8px 20px -4px rgb(0 0 0 / 0.15), 0 0 0 1px rgb(38 110 182 / 0.25);
+  /* Keep legacy glow tokens but make them very subtle */
+  --shadow-glow-brand:  0 0 16px 0 rgb(38 110 182 / 0.18);
+  --shadow-glow-accent: 0 0 16px 0 rgb(241 128 36 / 0.15);
+
+  /* ── Typography ── */
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  1.875rem;
+  --text-4xl:  2.25rem;
+  --text-5xl:  3rem;
+  --text-6xl:  3.75rem;
+  --text-7xl:  4.5rem;
+  --text-8xl:  6rem;
+
+  /* ── Z-index ── */
+  --z-below:    -1;
+  --z-base:      0;
+  --z-raised:    10;
+  --z-dropdown:  100;
+  --z-sticky:    200;
+  --z-overlay:   300;
+  --z-modal:     400;
+  --z-toast:     500;
+
+  /* ── Transitions ── */
+  --duration-fast:   150ms;
+  --duration-base:   200ms;
+  --duration-slow:   350ms;
+  --duration-slower: 550ms;
+  --ease-out-expo:   cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-quart:  cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out:     cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Dark Mode Overrides ───────────────────────────────────────────────────── */
+.dark {
+  --color-background:        #071426;
+  --color-background-subtle: var(--color-surface-900);
+  --color-background-muted:  var(--color-surface-800);
+  --color-foreground:        #e8eef5;
+  --color-foreground-muted:  var(--color-surface-400);
+  --color-foreground-subtle: var(--color-surface-500);
+  --color-border:            var(--color-surface-800);
+  --color-border-strong:     var(--color-surface-700);
+  --shadow-card:       0 1px 4px 0 rgb(0 0 0 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-card-hover: 0 8px 24px -4px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(38 110 182 / 0.30);
+}
+
+/* ─── Base Resets ───────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  min-height: 100dvh;
+}
+
+/* ─── Selection ─────────────────────────────────────────────────────────────── */
+::selection {
+  background-color: rgb(38 110 182 / 0.20);
+  color: #2E7CF6;
+}
+.dark ::selection {
+  background-color: rgb(38 110 182 / 0.30);
+  color: #84b8f8;
+}
+
+/* ─── Focus ─────────────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar              { width: 6px; height: 6px; }
+::-webkit-scrollbar-track        { background: transparent; }
+::-webkit-scrollbar-thumb        { background: var(--color-gray-300); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover  { background: var(--color-gray-400); }
+.dark ::-webkit-scrollbar-thumb  { background: var(--color-surface-700); }
+.dark ::-webkit-scrollbar-thumb:hover { background: var(--color-surface-600); }
+
+/* ─── Reduced Motion ────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── YOMA Brand Utilities ──────────────────────────────────────────────────── */
+
+/* Blue → Orange gradient (logo-inspired) */
+.gradient-brand {
+  background: linear-gradient(135deg, #2E7CF6 0%, #F7941D 100%);
+}
+
+/* Text gradient — use sparingly on key headlines */
+.gradient-brand-text {
+  background: linear-gradient(135deg, #2E7CF6 0%, #F7941D 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Surface gradient */
+.gradient-surface {
+  background: linear-gradient(180deg, var(--color-background) 0%, var(--color-background-subtle) 100%);
+}
+
+/* Orange accent underline — for section emphasis */
+.accent-underline {
+  text-decoration: none;
+  border-bottom: 2px solid #F7941D;
+  padding-bottom: 2px;
+}
+
+/* ─── Keyframes ─────────────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Slower, subtler bloom — enterprise not gaming */
+@keyframes heroPulse {
+  0%   { opacity: 0.6; transform: scale(1) translateX(-50%); }
+  100% { opacity: 0.9; transform: scale(1.08) translateX(-47%); }
+}
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ─── AI Assistant typing dot animation ────────────────────────────────────── */
+@keyframes typingDot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30%           { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ─── Ken Burns subtle zoom for brand film stills ─────────────────────────── */
+@keyframes kenBurns {
+  0%   { transform: scale(1.00) translate(0, 0); }
+  100% { transform: scale(1.05) translate(-1%, -1%); }
+}
